@@ -1,5 +1,5 @@
-// Gera app/public/provador3d/index.html a partir do Personalizador da raiz (index.html).
-// O original continua no GitHub Pages. A cópia vira só o "motor" 3D do sistema:
+// Gera app/public/provador3d/index.html a partir do Personalizador (personalizador/index.html).
+// O original continua no GitHub Pages, em /personalizador/. A cópia vira só o "motor" 3D do sistema:
 //   /provador3d/index.html?motor=1            peça 3D sozinha, fundo transparente, sem nenhum botão
 //   /provador3d/index.html?motor=1#p=...      já abre com um mockup salvo
 // Os botões ficam no sistema (React), que controla a peça por window.artsMotor (mesma origem).
@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
-const origem = resolve(aqui, '../../index.html')
+const origem = resolve(aqui, '../../personalizador/index.html')
 const destino = resolve(aqui, '../public/provador3d/index.html')
 
 let html = readFileSync(origem, 'utf8')
