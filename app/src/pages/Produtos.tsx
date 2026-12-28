@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { AlertTriangle, Loader2, Package, Plus, Search, Sparkles } from 'lucide-react'
+import { AlertTriangle, Globe, Loader2, Package, Plus, Search, Sparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { formatarBRL } from '@/lib/dinheiro'
 import { rotulo } from '@/lib/preco'
-import { listarProdutos, type Produto } from '@/lib/produtos'
+import { urlFoto } from '@/lib/fotos'
+import { listarProdutos, nomeCategoria, type Produto } from '@/lib/produtos'
 import { cn } from '@/lib/utils'
 
 type Filtro = 'todos' | 'produto' | 'servico_gravacao'
@@ -115,8 +116,13 @@ function CartaoProduto({ p }: { p: Produto }) {
   return (
     <Link to={`/produtos/${p.id}`} className="block">
       <Card className={cn('hover:border-border-strong hover:shadow-ring gap-3 transition-all', !p.ativo && 'opacity-60')}>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
+        <div className="flex items-start gap-3">
+          {p.tipo === 'produto' && (
+            <div className="bg-muted size-14 shrink-0 overflow-hidden rounded-lg border">
+              {p.fotos?.[0] ? <img src={urlFoto(p.fotos[0].caminho)} alt="" className="size-full object-cover" loading="lazy" /> : <Package className="text-muted-foreground m-auto mt-4 size-5" />}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{p.nome}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {p.tipo === 'servico_gravacao' ? (
@@ -128,6 +134,12 @@ function CartaoProduto({ p }: { p: Produto }) {
                   {p.variacoes.length} {p.variacoes.length === 1 ? 'cor' : 'cores'} · {estoque} em estoque
                 </Badge>
               )}
+              {p.mostrar_site && (
+                <Badge variant="sucesso">
+                  <Globe className="size-3" /> No site
+                </Badge>
+              )}
+              {nomeCategoria(p.categoria) && <Badge variant="outline">{nomeCategoria(p.categoria)}</Badge>}
               {!p.ativo && <Badge variant="outline">Inativo</Badge>}
               {baixas.length > 0 && (
                 <Badge variant="alerta">
