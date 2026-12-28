@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lerMensagemProvador, lerMockup, modeloDoProduto, textoInicial, urlProvador } from '@/lib/mockup'
+import { linhasMedidas, lerMockup, modeloDoProduto, textoInicial, urlMotor } from '@/lib/mockup'
 
 describe('mockup 3D', () => {
   it('escolhe o modelo pelo nome do produto', () => {
@@ -14,17 +14,22 @@ describe('mockup 3D', () => {
     expect(textoInicial('x'.repeat(41))).toBeUndefined()
     expect(textoInicial('')).toBeUndefined()
   })
-  it('monta a URL do provador', () => {
-    expect(urlProvador('editar', { produto: 'caneca', cor: 'Preto', texto: 'Ana' })).toBe('/provador3d/index.html?embed=1&modo=editar&produto=caneca&cor=Preto&texto=Ana')
-    const m = { hash: '#p=zABC', titulo: 'Copo', desc: 'logo' }
-    expect(urlProvador('ver', { mockup: m, produto: 'copo' })).toBe('/provador3d/index.html?embed=1&modo=ver#p=zABC')
+  it('monta o endereço do motor, com ou sem mockup', () => {
+    expect(urlMotor()).toBe('/provador3d/index.html?motor=1')
+    expect(urlMotor({ hash: '#p=zABC', titulo: 'Copo', desc: 'logo' })).toBe('/provador3d/index.html?motor=1#p=zABC')
   })
-  it('só aceita mockup e mensagens válidas', () => {
+  it('só aceita mockup válido e guarda as medidas', () => {
     expect(lerMockup(null)).toBeNull()
     expect(lerMockup({ hash: 'qualquer' })).toBeNull()
     expect(lerMockup({ hash: '#p=z1', titulo: 'T' })?.titulo).toBe('T')
-    expect(lerMensagemProvador({ tipo: 'outro', hash: '#p=z1' })).toBeNull()
-    expect(lerMensagemProvador({ tipo: 'arts-mockup-cancelar' })).toBe('cancelar')
-    expect(lerMensagemProvador({ tipo: 'arts-mockup', hash: '#p=z1', titulo: 'Copo', desc: '' })).toMatchObject({ hash: '#p=z1' })
+    expect(lerMockup({ hash: '#p=z1', medidas: 'Altura da letra: 10 mm' })?.medidas).toBe('Altura da letra: 10 mm')
+    expect(lerMockup({ hash: '#p=z1', medidas: '  ' })?.medidas).toBeUndefined()
+  })
+  it('separa as medidas em rótulo e valor', () => {
+    expect(linhasMedidas('Produto: Copo (Preto)\nAltura da letra: 10 mm · comprimento 52 mm\n')).toEqual([
+      { rotulo: 'Produto', valor: 'Copo (Preto)' },
+      { rotulo: 'Altura da letra', valor: '10 mm · comprimento 52 mm' },
+    ])
+    expect(linhasMedidas(undefined)).toEqual([])
   })
 })

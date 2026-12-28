@@ -213,7 +213,7 @@ export function PedidoDetalhe() {
                     {i.item_do_cliente && <p className="text-muted-foreground text-xs">Peça do cliente</p>}
                     {(() => {
                       const m = lerMockup(i.mockup)
-                      return m ? <BotaoVer3D mockup={m} /> : null
+                      return m ? <BotaoVer3D mockup={m} medidas /> : null
                     })()}
                   </div>
                   <p className="shrink-0 text-sm">{formatarBRL(i.quantidade * (i.preco_unitario + i.adicional))}</p>
