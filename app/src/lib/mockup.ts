@@ -7,9 +7,11 @@ export type Mockup = {
   desc: string
   produto?: string
   cor?: string
+  /** Medidas para o EzCad (altura da letra, comprimento, diâmetro, rotativo, logo) */
+  medidas?: string
 }
 
-export const CAMINHO_PROVADOR = '/provador3d/index.html'
+export const CAMINHO_MOTOR = '/provador3d/index.html'
 
 export function lerMockup(m: unknown): Mockup | null {
   if (!m || typeof m !== 'object') return null
@@ -21,6 +23,7 @@ export function lerMockup(m: unknown): Mockup | null {
     desc: typeof o.desc === 'string' ? o.desc : '',
     produto: typeof o.produto === 'string' ? o.produto : undefined,
     cor: typeof o.cor === 'string' ? o.cor : undefined,
+    medidas: typeof o.medidas === 'string' && o.medidas.trim() ? o.medidas : undefined,
   }
 }
 
@@ -38,29 +41,19 @@ export function textoInicial(detalhe: string | null | undefined): string | undef
   return linha && linha.length <= 40 ? linha : undefined
 }
 
-export function urlProvador(
-  modo: 'editar' | 'ver',
-  op: {
-    produto?: string
-    cor?: string
-    texto?: string
-    mockup?: Mockup | null
-  } = {},
-): string {
-  const qs = new URLSearchParams({ embed: '1', modo })
-  if (!op.mockup) {
-    if (op.produto) qs.set('produto', op.produto)
-    if (op.cor) qs.set('cor', op.cor)
-    if (op.texto) qs.set('texto', op.texto)
-  }
-  return `${CAMINHO_PROVADOR}?${qs.toString()}${op.mockup?.hash ?? ''}`
+/** Endereço do motor 3D (só a peça, sem botões). Com mockup, já abre com ele. */
+export function urlMotor(mockup?: Mockup | null): string {
+  return `${CAMINHO_MOTOR}?motor=1${mockup?.hash ?? ''}`
 }
 
-/** Mensagem que o provador manda ao salvar; null se não for dele. */
-export function lerMensagemProvador(dados: unknown): Mockup | 'cancelar' | null {
-  if (!dados || typeof dados !== 'object') return null
-  const d = dados as Record<string, unknown>
-  if (d.tipo === 'arts-mockup-cancelar') return 'cancelar'
-  if (d.tipo !== 'arts-mockup') return null
-  return lerMockup(d)
+/** Medidas em linhas "Rótulo: valor", para mostrar em lista. */
+export function linhasMedidas(medidas: string | undefined): { rotulo: string; valor: string }[] {
+  return (medidas ?? '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const i = l.indexOf(':')
+      return i === -1 ? { rotulo: '', valor: l } : { rotulo: l.slice(0, i).trim(), valor: l.slice(i + 1).trim() }
+    })
 }

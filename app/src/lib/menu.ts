@@ -6,7 +6,6 @@ import {
   Package,
   Settings,
   ShoppingCart,
-  Sparkles,
   Users,
   Wallet,
   type LucideIcon,
@@ -31,6 +30,5 @@ export const MENU: ItemMenu[] = [
   { caminho: '/estoque', titulo: 'Estoque', icone: Boxes, etapa: 3 },
   { caminho: '/compras', titulo: 'Compras', icone: ShoppingCart, etapa: 3 },
   { caminho: '/financeiro', titulo: 'Financeiro', icone: Wallet, etapa: 4 },
-  { caminho: '/provador', titulo: 'Provador 3D', icone: Sparkles, etapa: 2 },
   { caminho: '/configuracoes', titulo: 'Configurações', icone: Settings, etapa: 1 },
 ]

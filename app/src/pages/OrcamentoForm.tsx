@@ -439,7 +439,8 @@ export function OrcamentoForm() {
         const it = itens.find((x) => x.chave === mockupDe)
         if (!it) return null
         const p = it.produto_id ? produtoPorId.get(it.produto_id) : undefined
-        const cor = p?.variacoes.find((v) => v.id === it.variacao_id)?.nome
+        const v = p?.variacoes.find((x) => x.id === it.variacao_id)
+        const cor = v ? { nome: v.nome, hex: v.cor_hex } : undefined
         return (
           <Provador3DModal
             titulo={it.descricao || p?.nome || 'Item'}
