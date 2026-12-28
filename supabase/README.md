@@ -19,6 +19,7 @@ Os scripts em `migrations/` são rodados **em ordem**, uma vez cada, no painel d
 | `0012_venda_rapida.sql` | `venda_rapida(jsonb)`: pedido de balcão + pagamento (ou fiado) numa operação só |
 | `0013_anexos_repetir.sql` | Pasta privada `anexos` no Storage + tabela `anexos` (arquivos do pedido/cliente); `repetir_pedido(uuid)` cria orçamento igual com preços de hoje e o pedido novo herda os arquivos |
 | `0014_catalogo_site.sql` | Produto ganha categoria, "mostrar no site", nome/descrição/medidas para o site, endereço (`slug`) e cor em hex; pasta pública `produtos` + tabela `produto_fotos`; `catalogo_publico()` é o que o site lê (sem preço, estoque nem observação) |
+| `0015_portfolio.sql` | Trabalhos feitos: pasta pública `portfolio` + tabela `trabalhos` (foto, legenda, publicado, ordem, pedido de origem); `portfolio_publico()` é o que o site lê (só foto e legenda) |
 
 ## Configuração de login (uma vez)
 
@@ -44,6 +45,7 @@ Testes em `app/test/`.
 
 ## Avisos esperados do Security Advisor
 
+- **Public/Signed-in can execute SECURITY DEFINER function** em `portfolio_publico`: intencional — devolve só foto e legenda dos trabalhos publicados.
 - **Public/Signed-in can execute SECURITY DEFINER function** em `catalogo_publico`: intencional — é o catálogo do site. Devolve só produtos ativos marcados "mostrar no site", sem preço, estoque nem observação (testado em `app/test/catalogo_site.test.ts`).
 - **Public/Signed-in can execute SECURITY DEFINER function** em `orcamento_publico`, `aprovar_orcamento_publico` e `registrar_visualizacao`: é intencional — é o link que o cliente abre sem login. As funções só devolvem/alteram o orçamento cujo token (64 caracteres aleatórios) foi informado, não expõem CPF/CNPJ/telefone do cliente e só aprovam orçamento em aberto e dentro da validade (testado em `app/test/link_publico.test.ts`).
 - **Leaked Password Protection**: recurso do plano pago.

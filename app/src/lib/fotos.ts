@@ -16,8 +16,8 @@ export function tamanhoReduzido(largura: number, altura: number, max = LADO_MAX)
 }
 
 /** Foto do celular (5–10 MB) vira JPEG de ~300 KB, já de pé (respeita a rotação da câmera). */
-export async function comprimirFoto(arquivo: File): Promise<Blob> {
-  if (!arquivo.type.startsWith('image/')) throw new Error(`"${arquivo.name}" não é uma imagem.`)
+export async function comprimirFoto(arquivo: Blob & { name?: string }): Promise<Blob> {
+  if (!arquivo.type.startsWith('image/')) throw new Error(`"${arquivo.name ?? 'Arquivo'}" não é uma imagem.`)
   const bmp = await createImageBitmap(arquivo, { imageOrientation: 'from-image' })
   const { largura, altura } = tamanhoReduzido(bmp.width, bmp.height)
   const canvas = document.createElement('canvas')
