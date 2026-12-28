@@ -1,14 +1,12 @@
-// Mantém o app abrindo mesmo com internet fraca: tenta a rede primeiro, cai no cache se falhar.
-const CACHE = 'arts-brindes-v8';
-self.addEventListener('install', (e) => { self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
-      return res;
-    }).catch(() => caches.match(e.request))
+// O endereço raiz era o app antigo do Provador, que se instalava no celular com este service worker.
+// Agora aqui é o site da loja: este arquivo limpa o cache antigo e se desliga, para o site novo abrir sempre atualizado.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    (async () => {
+      for (const k of await caches.keys()) await caches.delete(k);
+      await self.registration.unregister();
+      for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url);
+    })(),
   );
 });

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /supabase/
+Disallow: /docs/
+Sitemap: https://joseafonso18.github.io/personalizador-arts-brindes/sitemap.xml

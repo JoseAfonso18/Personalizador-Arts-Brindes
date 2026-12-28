@@ -1119,6 +1119,7 @@ function drawText() {
   const H = Math.round(band.bandH * PXY);
   if (engraveCanvas.width !== W || engraveCanvas.height !== H) {
     engraveCanvas.width = W; engraveCanvas.height = H;
+    engraveTex.dispose(); // tamanho novo (trocou de peça): a textura antiga na GPU não serve mais
   }
   const ctx = engraveCanvas.getContext('2d');
   ctx.clearRect(0, 0, W, H);
